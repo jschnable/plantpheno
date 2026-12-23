@@ -1,0 +1,42 @@
+# Standalone repository workflow for publishing `plantpheno` to PyPI via Trusted Publishing.
+# NOTE: GitHub Actions only discovers workflows at the repository root `.github/workflows/`.
+# Push `packages/plantpheno/` as its own standalone GitHub repository (e.g. `jschnable/plantpheno`)
+# before configuring PyPI Trusted Publishing against this workflow.
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade build twine
+      - run: python -m pip install ".[test,mcp]"
+      - run: python -m pytest -q
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

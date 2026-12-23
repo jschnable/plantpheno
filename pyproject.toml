@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plantpheno"
+version = "1.0.0"
+description = "Literature-first plant gene function, mutant phenotype, and ortholog lookup CLI, library, and MCP server."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["plant-biology", "genomics", "functional-annotation", "phenotypes", "orthologs", "mcp"]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<3"]
+
+test = ["pytest>=8", "jsonschema>=4"]
+
+[project.scripts]
+plantpheno = "plantpheno.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

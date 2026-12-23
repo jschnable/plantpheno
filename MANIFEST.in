@@ -1,0 +1,2 @@
+include tests/schema.sql
+recursive-include tests *.py
